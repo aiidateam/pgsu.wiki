@@ -63,9 +63,20 @@ host    all             all             127.0.0.1/32            trust
 host    all             all             ::1/128                 trust
 ```
 
+### CentOS 8 - PostgreSQL install via `yum`
+```
+# "local" is for Unix domain socket connections only
+local   all             all                                     trust
+# IPv4 local connections:
+host    all             all             127.0.0.1/32            trust
+# IPv6 local connections:
+host    all             all             ::1/128                 trust
+```
 
 ## Summary
 
- * On MacOS or PostgreSQL install via `conda`, no password is needed for any local connection
- * On Ubuntu with Postgresql installed via `apt`, passwordless login is possible only for postgres users with the same name as the  unix user.
-   E.g. if you are the `ubuntu` user, you cannot use a local connection to connect to the server as the `postgres` users - you either need to become the `postgres` unix user first or you need to specify `-h localhost` and enter a password.
+ * On MacOS (`macports`, `brew`), CentOS (`yum`) or any `conda` installation, no password is needed for any local connection and `psycopg2` will work out of the box, both over local sockets and TCP/IP.
+ * On Ubuntu with Postgresql installed via `apt`, passwordless login is possible only for postgres users with the same name as the UNIX user.
+   E.g. if you are the `ubuntu` user, you cannot use a local connection to connect to the server as the `postgres` user - you first need to *become* `postgres`.
+   Furthermore, after you've become `postgres` and created a new database, database user and password, you *cannot* use local connections to connect as your new database user via sockets. You *must* use TCP/IP 
+ (`-h localhost`).
